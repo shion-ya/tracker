@@ -439,7 +439,7 @@
     let currentStatusFilter = 'all';
     let itemToDeleteId = null;
 
-    // =========================================================================
+        // =========================================================================
     // 2. HELPERS & STORAGE
     // =========================================================================
     function formatCurrency(val) {
@@ -456,9 +456,391 @@
         .replace(/'/g, '&#39;');
     }
 
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2000);
+    }
+
     function loadItems() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          items = Array.isArray(par
+          items = Array.isArray(parsed) ? parsed : [...DEFAULT_ITEMS];
+        } else {
+          items = [...DEFAULT_ITEMS];
+          saveItems();
+        }
+      } catch (err) {
+        items = [...DEFAULT_ITEMS];
+      }
+    }
+
+    function saveItems() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (err) {
+        showToast('Unable to save to browser storage');
+      }
+    }
+
+    // =========================================================================
+    // 3. SUMMARY, FILTERING & RENDERING
+    // =========================================================================
+    function updateSummary(filteredItems) {
+      const totalCount = items.length;
+      const purchasedItems = items.filter((item) => Boolean(item.purchased));
+      const purchasedCount = purchasedItems.length;
+
+      const sumSource = currentStatusFilter === 'purchased' ? purchasedItems : items;
+      const totalAmount = sumSource.reduce((acc, item) => {
+        const base = Number(item.basePrice) || 0;
+        const tax = Number(item.tax) || 0;
+        return acc + base + tax;
+      }, 0);
+
+      const totalEl = document.getElementById('statTotalCount');
+      const purchasedEl = document.getElementById('statPurchasedCount');
+      const priceLabelEl = document.getElementById('statPriceLabel');
+      const totalPriceEl = document.getElementById('statTotalPrice');
+
+      if (totalEl) totalEl.textContent = totalCount;
+      if (purchasedEl) purchasedEl.textContent = purchasedCount;
+      if (priceLabelEl) {
+        priceLabelEl.textContent = currentStatusFilter === 'purchased' ? 'Spent' : 'Est. / Spent';
+      }
+      if (totalPriceEl) totalPriceEl.textContent = formatCurrency(totalAmount);
+    }
+
+    function getFilteredItems() {
+      const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const category = document.getElementById('filterCategory')?.value || 'All';
+      const priority = document.getElementById('filterPriority')?.value || 'All';
+
+      return items.filter((item) => {
+        if (currentStatusFilter === 'wishlist' && item.purchased) return false;
+        if (currentStatusFilter === 'purchased' && !item.purchased) return false;
+        if (category !== 'All' && item.category !== category) return false;
+        if (priority !== 'All' && item.priority !== priority) return false;
+
+        if (query) {
+          const nameMatch = (item.name || '').toLowerCase().includes(query);
+          const sourceMatch = (item.source || '').toLowerCase().includes(query);
+          const notesMatch = (item.notes || '').toLowerCase().includes(query);
+          if (!nameMatch && !sourceMatch && !notesMatch) return false;
+        }
+        return true;
+      });
+    }
+
+    function getPriorityBadge(priority) {
+      if (priority === 'High') {
+        return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#ffe3ec] text-[#c45078]">High</span>';
+      }
+      if (priority === 'Low') {
+        return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#e5f6f0] text-[#357a63]">Low</span>';
+      }
+      return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#fff2d6] text-[#946b1b]">Medium</span>';
+    }
+
+    function renderWishlist() {
+      const container = document.getElementById('wishlistContainer');
+      const emptyState = document.getElementById('emptyState');
+      const filtered = getFilteredItems();
+
+      updateSummary(filtered);
+
+      if (!container || !emptyState) return;
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      container.innerHTML = filtered.map((item) => {
+        const totalItemPrice = (Number(item.basePrice) || 0) + (Number(item.tax) || 0);
+        const safeUrl = (item.imageUrl || '').trim();
+        const imageHtml = safeUrl
+          ? `<img src="${escapeHtml(safeUrl)}" alt="${escapeHtml(item.name)}" class="w-20 h-20 rounded-2xl object-cover border border-[#f8d7e2] bg-[#fcebf1] shrink-0" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" /><div class="hidden w-20 h-20 rounded-2xl border border-[#f8d7e2] bg-[#fcebf1] items-center justify-center text-2xl shrink-0">🛍️</div>`
+          : `<div class="w-20 h-20 rounded-2xl border border-[#f8d7e2] bg-[#fcebf1] flex items-center justify-center text-2xl shrink-0">🛍️</div>`;
+
+        const refLinkHtml = item.refLink
+          ? `<a href="${escapeHtml(item.refLink)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-[#d46289] underline">Link</a>`
+          : '';
+
+        const arrivedHtml = item.dateArrived
+          ? `<span class="text-[11px] text-[#409178] font-semibold">Arrived: ${escapeHtml(item.dateArrived)}</span>`
+          : '';
+
+        return `
+          <article class="bg-white card-pastel rounded-3xl p-3.5 space-y-2.5">
+            <div class="flex items-start gap-3">
+              ${imageHtml}
+              <div class="flex-1 min-w-0">
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="font-bold text-sm text-[#5c3d38] leading-snug ${item.purchased ? 'line-through opacity-70' : ''}">
+                    ${escapeHtml(item.name)}
+                  </h3>
+                  <input
+                    type="checkbox"
+                    aria-label="Mark purchased"
+                    data-action="toggle"
+                    data-id="${escapeHtml(item.id)}"
+                    ${item.purchased ? 'checked' : ''}
+                    class="cute-checkbox"
+                  />
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#fcebf1] text-[#6b4e46]">${escapeHtml(item.category || 'Other')}</span>
+                  ${getPriorityBadge(item.priority)}
+                  ${item.source ? `<span class="text-[11px] text-[#9e7e74] truncate">${escapeHtml(item.source)}</span>` : ''}
+                </div>
+                <div class="flex items-center justify-between mt-2">
+                  <span class="text-xs font-extrabold text-[#c45a7d]">${formatCurrency(totalItemPrice)}</span>
+                  <div class="flex items-center gap-2">
+                    ${arrivedHtml}
+                    ${refLinkHtml}
+                  </div>
+                </div>
+              </div>
+            </div>
+            ${item.notes ? `<p class="text-xs text-[#8d6e66] bg-[#fff8fa] rounded-xl px-3 py-2 border border-[#f8d7e2]">${escapeHtml(item.notes)}</p>` : ''}
+            <div class="flex justify-end gap-2 pt-0.5">
+              <button type="button" data-action="edit" data-id="${escapeHtml(item.id)}" class="btn-tap px-3 py-1 rounded-xl bg-[#fcebf1] text-[#6b4e46] text-xs font-bold">
+                Edit
+              </button>
+              <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}" class="btn-tap px-3 py-1 rounded-xl bg-[#ffe6ee] text-[#c94a76] text-xs font-bold">
+                Delete
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 4. MODAL, FORM & BACKUP HANDLERS
+    // =========================================================================
+    function updateFormTotalPreview() {
+      const base = Number(document.getElementById('fieldBasePrice')?.value) || 0;
+      const tax = Number(document.getElementById('fieldTax')?.value) || 0;
+      const preview = document.getElementById('formTotalPreview');
+      if (preview) preview.textContent = formatCurrency(base + tax);
+    }
+
+    function updateImagePreview() {
+      const url = (document.getElementById('fieldImageUrl')?.value || '').trim();
+      const img = document.getElementById('liveImagePreview');
+      const fallback = document.getElementById('liveImageFallback');
+      const hint = document.getElementById('previewHint');
+      if (!img || !fallback) return;
+
+      if (!url) {
+        img.src = '';
+        img.classList.add('hidden');
+        fallback.classList.remove('hidden');
+        if (hint) hint.textContent = 'Paste a direct image link to preview automatically.';
+        return;
+      }
+
+      img.onload = () => {
+        img.classList.remove('hidden');
+        fallback.classList.add('hidden');
+        if (hint) hint.textContent = 'Image preview loaded.';
+      };
+      img.onerror = () => {
+        img.classList.add('hidden');
+        fallback.classList.remove('hidden');
+        if (hint) hint.textContent = 'Could not load image preview; check the URL.';
+      };
+      img.src = url;
+    }
+
+    function openItemModal(itemToEdit = null) {
+      const modal = document.getElementById('itemModal');
+      const title = document.getElementById('modalTitle');
+      if (!modal) return;
+
+      document.getElementById('editItemId').value = itemToEdit ? itemToEdit.id : '';
+      document.getElementById('fieldName').value = itemToEdit ? (itemToEdit.name || '') : '';
+      document.getElementById('fieldImageUrl').value = itemToEdit ? (itemToEdit.imageUrl || '') : '';
+      document.getElementById('fieldCategory').value = itemToEdit ? (itemToEdit.category || 'Photocard') : 'Photocard';
+      document.getElementById('fieldSource').value = itemToEdit ? (itemToEdit.source || '') : '';
+      document.getElementById('fieldPriority').value = itemToEdit ? (itemToEdit.priority || 'Medium') : 'Medium';
+      document.getElementById('fieldDateArrived').value = itemToEdit ? (itemToEdit.dateArrived || '') : '';
+      document.getElementById('fieldPurchased').checked = itemToEdit ? Boolean(itemToEdit.purchased) : false;
+      document.getElementById('fieldBasePrice').value = itemToEdit ? (itemToEdit.basePrice ?? 0) : 0;
+      document.getElementById('fieldTax').value = itemToEdit ? (itemToEdit.tax ?? 0) : 0;
+      document.getElementById('fieldRefLink').value = itemToEdit ? (itemToEdit.refLink || '') : '';
+      document.getElementById('fieldNotes').value = itemToEdit ? (itemToEdit.notes || '') : '';
+
+      if (title) {
+        title.textContent = itemToEdit ? '✏️ Edit Wishlist Item' : '➕ Add Wishlist Item';
+      }
+
+      updateFormTotalPreview();
+      updateImagePreview();
+      modal.classList.remove('hidden');
+    }
+
+    function closeItemModal() {
+      document.getElementById('itemModal')?.classList.add('hidden');
+    }
+
+    function openDeleteModal(id) {
+      const target = items.find((item) => item.id === id);
+      if (!target) return;
+      itemToDeleteId = id;
+      const nameEl = document.getElementById('deleteItemName');
+      if (nameEl) nameEl.textContent = target.name || 'This cannot be undone.';
+      document.getElementById('deleteModal')?.classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      itemToDeleteId = null;
+      document.getElementById('deleteModal')?.classList.add('hidden');
+    }
+
+    function initEvents() {
+      document.getElementById('fabAdd')?.addEventListener('click', () => openItemModal(null));
+      document.getElementById('btnCloseModal')?.addEventListener('click', closeItemModal);
+      document.getElementById('btnCancelModal')?.addEventListener('click', closeItemModal);
+
+      document.getElementById('fieldBasePrice')?.addEventListener('input', updateFormTotalPreview);
+      document.getElementById('fieldTax')?.addEventListener('input', updateFormTotalPreview);
+      document.getElementById('fieldImageUrl')?.addEventListener('input', updateImagePreview);
+
+      document.getElementById('itemForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('editItemId').value;
+        const name = document.getElementById('fieldName').value.trim();
+        if (!name) return;
+
+        const payload = {
+          id: editId || ('item-' + Date.now()),
+          name,
+          imageUrl: document.getElementById('fieldImageUrl').value.trim(),
+          category: document.getElementById('fieldCategory').value,
+          source: document.getElementById('fieldSource').value.trim(),
+          priority: document.getElementById('fieldPriority').value,
+          dateArrived: document.getElementById('fieldDateArrived').value,
+          purchased: document.getElementById('fieldPurchased').checked,
+          basePrice: Number(document.getElementById('fieldBasePrice').value) || 0,
+          tax: Number(document.getElementById('fieldTax').value) || 0,
+          refLink: document.getElementById('fieldRefLink').value.trim(),
+          notes: document.getElementById('fieldNotes').value.trim()
+        };
+
+        if (editId) {
+          items = items.map((item) => (item.id === editId ? payload : item));
+          showToast('Item updated!');
+        } else {
+          items.unshift(payload);
+          showToast('Item added!');
+        }
+
+        saveItems();
+        renderWishlist();
+        closeItemModal();
+      });
+
+      document.getElementById('searchInput')?.addEventListener('input', renderWishlist);
+      document.getElementById('filterCategory')?.addEventListener('change', renderWishlist);
+      document.getElementById('filterPriority')?.addEventListener('change', renderWishlist);
+
+      document.querySelectorAll('.status-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          currentStatusFilter = chip.dataset.status || 'all';
+          document.querySelectorAll('.status-chip').forEach((c) => {
+            const active = c === chip;
+            c.classList.toggle('bg-[#f082a7]', active);
+            c.classList.toggle('text-white', active);
+            c.classList.toggle('border-[#f082a7]', active);
+            c.classList.toggle('bg-white', !active);
+            c.classList.toggle('text-[#6b4e46]', !active);
+            c.classList.toggle('border-[#f8d7e2]', !active);
+          });
+          renderWishlist();
+        });
+      });
+
+      document.getElementById('wishlistContainer')?.addEventListener('click', (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        const action = target.dataset.action;
+        const id = target.dataset.id;
+
+        if (action === 'edit') {
+          const found = items.find((item) => item.id === id);
+          if (found) openItemModal(found);
+        } else if (action === 'delete') {
+          openDeleteModal(id);
+        }
+      });
+
+      document.getElementById('wishlistContainer')?.addEventListener('change', (e) => {
+        const checkbox = e.target.closest('input[type="checkbox"][data-action="toggle"]');
+        if (!checkbox) return;
+        const id = checkbox.dataset.id;
+        items = items.map((item) => (item.id === id ? { ...item, purchased: checkbox.checked } : item));
+        saveItems();
+        renderWishlist();
+        showToast(checkbox.checked ? 'Marked as purchased!' : 'Moved back to wishlist');
+      });
+
+      document.getElementById('btnCancelDelete')?.addEventListener('click', closeDeleteModal);
+      document.getElementById('btnConfirmDelete')?.addEventListener('click', () => {
+        if (!itemToDeleteId) return;
+        items = items.filter((item) => item.id !== itemToDeleteId);
+        saveItems();
+        renderWishlist();
+        closeDeleteModal();
+        showToast('Item deleted');
+      });
+
+      document.getElementById('btnExportJson')?.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'merch-wishlist-backup.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('JSON backup exported!');
+      });
+
+      document.getElementById('inputImportJson')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(String(reader.result || '[]'));
+            if (!Array.isArray(imported)) throw new Error('Invalid format');
+            items = imported;
+            saveItems();
+            renderWishlist();
+            showToast('JSON backup imported!');
+          } catch (err) {
+            showToast('Invalid JSON file');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    loadItems();
+    initEvents();
+    renderWishlist();
+  </script>
+</body>
+</html>
