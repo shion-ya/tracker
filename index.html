@@ -83,19 +83,18 @@
   <div class="max-w-md mx-auto min-h-screen bg-[#fff8fa] sm:shadow-xl sm:border-x sm:border-[#f8d7e2]">
 
     <!-- 1. HEADER & SUMMARY -->
-    <header class="sticky top-0 z-30 bg-[#fff8fa]/95 backdrop-blur-sm border-b border-[#f8d7e2] px-4 pt-4 pb-3">
-      <div class="flex items-center justify-between gap-2">
-        <div class="w-full text-center">
-  <h1 class="text-2xl font-extrabold text-[#5c3d38] tracking-tight">
-    Wishlist
-  </h1>
-  <p class="text-xs text-[#8d6e66] mt-0.5">
-    Track your dream collection &amp; arrivals
-  </p>
-</div>
+        <header class="sticky top-0 z-30 bg-[#fff8fa]/95 backdrop-blur-sm border-b border-[#f8d7e2] px-4 pt-4 pb-3">
+      <!-- Row 1: Only "Wishlist" centered -->
+      <div class="text-center pb-3 border-b border-[#f8d7e2]">
+        <h1 class="text-2xl font-extrabold text-[#5c3d38] tracking-tight">
+          Wishlist
+        </h1>
+        <p class="text-xs text-[#8d6e66] mt-0.5">
+          Track your dream collection &amp; arrivals
+        </p>
+      </div>
 
-
-      <!-- Compact Summary Cards -->
+      <!-- Row 2: Compact Summary Cards stay below -->
       <div class="grid grid-cols-3 gap-2 mt-3">
         <div class="bg-white border border-[#f8d7e2] rounded-2xl px-2.5 py-2 text-center">
           <p class="text-[10px] font-bold uppercase tracking-wide text-[#9e7e74]">Total</p>
@@ -110,6 +109,8 @@
           <p id="statTotalPrice" class="text-xs font-extrabold text-[#6b4e46] leading-tight mt-0.5 truncate">Rp 0</p>
         </div>
       </div>
+    </header>
+      </div> 
     </header>
 
     <!-- MAIN CONTENT -->
