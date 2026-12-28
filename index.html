@@ -1,0 +1,471 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wishlist</title>
+  <!-- Load Tailwind CSS via CDN for responsive, mobile-first styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Fonts (Quicksand & Nunito) for a soft, rounded aesthetic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Base typography and pastel cream/pink theme */
+    body {
+      font-family: 'Nunito', 'Quicksand', sans-serif;
+      background-color: #fff5f8;
+      color: #6b4e46;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, .font-title {
+      font-family: 'Quicksand', 'Nunito', sans-serif;
+    }
+    /* Cute rounded card style with soft pink border and shadow */
+    .card-pastel {
+      border: 2px solid #f7b8cc;
+      box-shadow: 0 4px 14px rgba(244, 167, 193, 0.16);
+    }
+    .btn-tap {
+      transition: transform 0.12s ease, background-color 0.2s ease;
+    }
+    .btn-tap:active {
+      transform: scale(0.96);
+    }
+    /* Hide scrollbars on horizontal filter chips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Slide-up animation for mobile modal */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+    /* Custom checkbox styling */
+    .cute-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border: 2px solid #f095b3;
+      border-radius: 7px;
+      background-color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .cute-checkbox:checked {
+      background-color: #f082a7;
+      border-color: #f082a7;
+    }
+    .cute-checkbox:checked::after {
+      content: '✓';
+      color: white;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- Main Mobile-First Container -->
+  <div class="max-w-md mx-auto min-h-screen bg-[#fff8fa] sm:shadow-xl sm:border-x sm:border-[#f8d7e2]">
+
+    <!-- 1. HEADER & SUMMARY -->
+    <header class="sticky top-0 z-30 bg-[#fff8fa]/95 backdrop-blur-sm border-b border-[#f8d7e2] px-4 pt-4 pb-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h1 class="text-xl font-bold text-[#6b4e46] flex items-center gap-1.5">
+            <span>🎀</span> Merch Wishlist
+          </h1>
+          <p class="text-xs text-[#9e7e74]">Track your dream collection & arrivals</p>
+        </div>
+        <button
+          id="btnOpenAddTop"
+          class="btn-tap bg-[#ffd6e4] hover:bg-[#ffc7db] border-2 border-[#f4a7c1] text-[#6b4e46] font-bold text-xs px-3.5 py-2 rounded-full shadow-sm flex items-center gap-1 shrink-0"
+        >
+          <span class="text-sm leading-none">+</span> Add Merch
+        </button>
+      </div>
+
+      <!-- Compact Summary Cards -->
+      <div class="grid grid-cols-3 gap-2 mt-3">
+        <div class="bg-white border border-[#f8d7e2] rounded-2xl px-2.5 py-2 text-center">
+          <p class="text-[10px] font-bold uppercase tracking-wide text-[#9e7e74]">Total</p>
+          <p id="statTotalCount" class="text-base font-extrabold text-[#6b4e46]">0</p>
+        </div>
+        <div class="bg-white border border-[#f8d7e2] rounded-2xl px-2.5 py-2 text-center">
+          <p class="text-[10px] font-bold uppercase tracking-wide text-[#9e7e74]">Purchased</p>
+          <p id="statPurchasedCount" class="text-base font-extrabold text-[#409178]">0</p>
+        </div>
+        <div class="bg-[#ffeef4] border border-[#f7c5d6] rounded-2xl px-2.5 py-2 text-center">
+          <p id="statPriceLabel" class="text-[10px] font-bold uppercase tracking-wide text-[#b56682]">Est. / Spent</p>
+          <p id="statTotalPrice" class="text-xs font-extrabold text-[#6b4e46] leading-tight mt-0.5 truncate">Rp 0</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="px-4 py-4 space-y-4">
+
+      <!-- 2. FILTER & SEARCH BAR -->
+      <section class="space-y-2.5">
+        <!-- Search Input -->
+        <div class="relative">
+          <span class="absolute inset-y-0 left-3.5 flex items-center text-[#be9e95] text-sm">🔍</span>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search by item name or store..."
+            class="w-full pl-10 pr-4 py-2.5 text-sm bg-white border-2 border-[#f8d7e2] focus:border-[#f095b3] focus:outline-none rounded-2xl text-[#6b4e46] placeholder-[#c4a9a1]"
+          />
+        </div>
+
+        <!-- Status Chips -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <button data-status="all" class="status-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border transition bg-[#f082a7] text-white border-[#f082a7]">
+            All
+          </button>
+          <button data-status="wishlist" class="status-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border transition bg-white text-[#6b4e46] border-[#f8d7e2]">
+            Wishlist
+          </button>
+          <button data-status="purchased" class="status-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border transition bg-white text-[#6b4e46] border-[#f8d7e2]">
+            Purchased
+          </button>
+        </div>
+
+        <!-- Category & Priority Dropdowns -->
+        <div class="grid grid-cols-2 gap-2">
+          <select
+            id="filterCategory"
+            class="w-full px-3 py-2 text-xs font-bold bg-white border-2 border-[#f8d7e2] focus:border-[#f095b3] focus:outline-none rounded-xl text-[#6b4e46]"
+          >
+            <option value="All">All Categories</option>
+            <option value="Photocard">Photocard</option>
+            <option value="Keychain">Keychain</option>
+            <option value="Album">Album</option>
+            <option value="Figure">Figure</option>
+            <option value="Apparel">Apparel</option>
+            <option value="Other">Other</option>
+          </select>
+
+          <select
+            id="filterPriority"
+            class="w-full px-3 py-2 text-xs font-bold bg-white border-2 border-[#f8d7e2] focus:border-[#f095b3] focus:outline-none rounded-xl text-[#6b4e46]"
+          >
+            <option value="All">All Priorities</option>
+            <option value="High">High Priority</option>
+            <option value="Medium">Medium Priority</option>
+            <option value="Low">Low Priority</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- 4. WISHLIST CARDS CONTAINER -->
+      <section id="wishlistContainer" class="space-y-3.5">
+        <!-- Cards are rendered dynamically via JavaScript -->
+      </section>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-10 px-4 bg-white rounded-3xl border-2 border-dashed border-[#f8d7e2]">
+        <p class="text-4xl mb-2">🧸</p>
+        <p class="font-bold text-[#6b4e46]">No merch found here</p>
+        <p class="text-xs text-[#9e7e74] mt-1">Try adjusting your filters or tap "+ Add Merch" to save something cute!</p>
+      </div>
+
+      <!-- 5. BACKUP & RESTORE SECTION -->
+      <section class="bg-white border-2 border-[#f8d7e2] rounded-3xl p-4 space-y-3 mt-6">
+        <div>
+          <h2 class="text-sm font-bold text-[#6b4e46] flex items-center gap-1.5">
+            <span>💾</span> Backup & Restore
+          </h2>
+          <p class="text-xs text-[#9e7e74] mt-0.5">
+            Your wishlist is saved automatically in this browser. Export a JSON backup occasionally so you never lose your list.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 gap-2">
+          <button
+            id="btnExportJson"
+            class="btn-tap w-full py-2.5 px-4 rounded-2xl bg-[#e3f7f1] hover:bg-[#d2f1e8] border-2 border-[#9cd9c8] text-[#2f7561] font-bold text-xs flex items-center justify-center gap-2"
+          >
+            <span>⬇️</span> Export JSON Backup
+          </button>
+          <label
+            class="btn-tap w-full py-2.5 px-4 rounded-2xl bg-[#fff4d9] hover:bg-[#ffebbd] border-2 border-[#f2d080] text-[#8a6823] font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>⬆️</span> Import JSON Backup
+            <input type="file" id="inputImportJson" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Floating Action Button (FAB) -->
+    <button
+      id="fabAdd"
+      class="btn-tap fixed bottom-5 right-5 sm:right-[calc(50%-204px)] z-30 bg-[#f082a7] hover:bg-[#e86e97] text-white font-extrabold text-sm px-5 py-3.5 rounded-full shadow-lg border-2 border-white flex items-center gap-1.5"
+    >
+      <span class="text-lg leading-none">+</span> Add Item
+    </button>
+
+  </div>
+
+  <!-- 3. ADD / EDIT ITEM MODAL -->
+  <div id="itemModal" class="fixed inset-0 z-50 hidden bg-[#6b4e46]/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
+    <div class="bg-[#fff8fa] w-full max-w-md max-h-[92vh] rounded-t-3xl sm:rounded-3xl border-t-2 sm:border-2 border-[#f4a7c1] flex flex-col animate-slide-up overflow-hidden">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-5 py-3.5 bg-white border-b border-[#f8d7e2]">
+        <h2 id="modalTitle" class="text-base font-bold text-[#6b4e46]">➕ Add Wishlist Item</h2>
+        <button id="btnCloseModal" type="button" class="w-8 h-8 rounded-full bg-[#fcebf1] text-[#6b4e46] font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Modal Form -->
+      <form id="itemForm" class="p-5 space-y-3.5 overflow-y-auto flex-1">
+        <input type="hidden" id="editItemId" />
+
+        <!-- Item Name -->
+        <div>
+          <label class="block text-xs font-bold text-[#6b4e46] mb-1">Item Name *</label>
+          <input
+            type="text"
+            id="fieldName"
+            required
+            placeholder="e.g. Sylvanian Baby Keychain"
+            class="w-full px-3.5 py-2.5 text-sm bg-white border-2 border-[#f8d7e2] focus:border-[#f095b3] focus:outline-none rounded-xl"
+          />
+        </div>
+
+        <!-- Image URL + Automatic Live Preview -->
+        <div>
+          <label class="block text-xs font-bold text-[#6b4e46] mb-1">Image URL (auto preview)</label>
+          <div class="flex items-center gap-3">
+            <!-- Live Preview Thumbnail Box -->
+            <div class="w-16 h-16 rounded-2xl border-2 border-[#f8d7e2] bg-[#fcebf1] flex items-center justify-center overflow-hidden shrink-0">
+              <img id="liveImagePreview" src="" alt="Preview" class="w-full h-full object-cover hidden" />
+              <span id="liveImageFallback" class="text-2xl select-none">🛍️</span>
+            </div>
+            <input
+              type="url"
+              id="fieldImageUrl"
+              placeholder="Paste image URL (https://...)"
+              class="flex-1 min-w-0 px-3.5 py-2.5 text-xs bg-white border-2 border-[#f8d7e2] focus:border-[#f095b3] focus:outline-none rounded-xl"
+            />
+          </div>
+          <p id="previewHint" class="text-[11px] text-[#9e7e74] mt-1">Paste a direct image link to preview automatically.</p>
+        </div>
+
+        <!-- Category & Source -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-[#6b4e46] mb-1">Category</label>
+            <select id="fieldCategory" class="w-full px-3 py-2.5 text-xs font-bold bg-white border-2 border-[#f8d7e2] focus:border-[#f095b3] focus:outline-none rounded-xl">
+              <option value="Photocard">Photocard</option>
+              <option value="Keychain">Keychain</option>
+              <option value="Album">Album</option>
+              <option value="Figure">Figure</option>
+              <option value="Apparel">Apparel</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#6b4e46] mb-1">Source / Store</label>
+            <input
+              type="text"
+              id="fieldSource"
+              placeholder="e.g. Mercari JP"
+              class="w-full px-3 py-2.5 text-xs bg-white border-2 border-[#f8d7e2] focus:border-[#f095b3] focus:outline-none rounded-xl"
+            />
+          </div>
+        </div>
+
+        <!-- Priority & Date Arrived -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-[#6b4e46] mb-1">Priority</label>
+            <select id="fieldPriority" class="w-full px-3 py-2.5 text-xs font-bold bg-white border-2 border-[#f8d7e2] focus:border-[#f095b3] focus:outline-none rounded-xl">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#6b4e46] mb-1">Date Arrived</label>
+            <input
+              type="date"
+              id="fieldDateArrived"
+              class="w-full px-3 py-2.5 text-xs bg-white border-2 border-[#f8d7e2] focus:border-[#f095b3] focus:outline-none rounded-xl"
+            />
+          </div>
+        </div>
+
+        <!-- Purchased Checkbox -->
+        <label class="flex items-center gap-2.5 bg-white border-2 border-[#f8d7e2] rounded-xl px-3.5 py-2.5 cursor-pointer">
+          <input type="checkbox" id="fieldPurchased" class="cute-checkbox" />
+          <span class="text-xs font-bold text-[#6b4e46]">Mark as Purchased / Obtained</span>
+        </label>
+
+        <!-- Base Price & Tax -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-[#6b4e46] mb-1">Base Price</label>
+            <input
+              type="number"
+              id="fieldBasePrice"
+              min="0"
+              step="any"
+              value="0"
+              class="w-full px-3.5 py-2.5 text-sm bg-white border-2 border-[#f8d7e2] focus:border-[#f095b3] focus:outline-none rounded-xl"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#6b4e46] mb-1">Tax / Fees</label>
+            <input
+              type="number"
+              id="fieldTax"
+              min="0"
+              step="any"
+              value="0"
+              class="w-full px-3.5 py-2.5 text-sm bg-white border-2 border-[#f8d7e2] focus:border-[#f095b3] focus:outline-none rounded-xl"
+            />
+          </div>
+        </div>
+
+        <!-- Auto-calculated Total Price Preview -->
+        <div class="bg-[#fcebf1] px-3.5 py-2 rounded-xl flex items-center justify-between text-xs font-bold">
+          <span>Total Price (Base + Tax):</span>
+          <span id="formTotalPreview" class="text-sm text-[#c45a7d]">Rp 0</span>
+        </div>
+
+        <!-- Reference Link -->
+        <div>
+          <label class="block text-xs font-bold text-[#6b4e46] mb-1">Reference Link (URL)</label>
+          <input
+            type="url"
+            id="fieldRefLink"
+            placeholder="https://..."
+            class="w-full px-3.5 py-2.5 text-xs bg-white border-2 border-[#f8d7e2] focus:border-[#f095b3] focus:outline-none rounded-xl"
+          />
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label class="block text-xs font-bold text-[#6b4e46] mb-1">Notes</label>
+          <textarea
+            id="fieldNotes"
+            rows="2"
+            placeholder="Edition details, size, seller info, etc."
+            class="w-full px-3.5 py-2.5 text-xs bg-white border-2 border-[#f8d7e2] focus:border-[#f095b3] focus:outline-none rounded-xl resize-none"
+          ></textarea>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="pt-2 flex gap-2">
+          <button type="button" id="btnCancelModal" class="w-1/3 py-3 rounded-2xl bg-white border-2 border-[#f8d7e2] text-[#9e7e74] font-bold text-sm">
+            Cancel
+          </button>
+          <button type="submit" class="w-2/3 py-3 rounded-2xl bg-[#f082a7] hover:bg-[#e86e97] text-white font-bold text-sm shadow-sm">
+            Save Item
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DELETE CONFIRMATION MODAL (No browser confirm()) -->
+  <div id="deleteModal" class="fixed inset-0 z-50 hidden bg-[#6b4e46]/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl border-2 border-[#f4a7c1] p-5 text-center space-y-4 shadow-xl">
+      <p class="text-3xl">🗑️</p>
+      <div>
+        <h3 class="font-bold text-[#6b4e46] text-base">Delete this item?</h3>
+        <p id="deleteItemName" class="text-xs text-[#9e7e74] mt-1">This cannot be undone.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btnCancelDelete" class="py-2.5 rounded-2xl bg-[#fcebf1] text-[#6b4e46] font-bold text-sm">Cancel</button>
+        <button id="btnConfirmDelete" class="py-2.5 rounded-2xl bg-[#e57399] text-white font-bold text-sm">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] hidden bg-[#6b4e46] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap">
+    Saved!
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & INITIAL SAMPLE DATA
+    // =========================================================================
+    const STORAGE_KEY = 'merch_wishlist_pastel_en_v1';
+
+    const DEFAULT_ITEMS = [
+      {
+        id: 'sample-1',
+        name: 'Limited Edition Plush Keychain',
+        imageUrl: 'https://placehold.co/240x240/ffe3ed/a65c76?text=Plush%0AKeychain',
+        category: 'Keychain',
+        source: 'Mercari JP',
+        priority: 'High',
+        purchased: false,
+        dateArrived: '',
+        basePrice: 145000,
+        tax: 25000,
+        refLink: 'https://example.com',
+        notes: 'Looking for mint condition with original tag!'
+      },
+      {
+        id: 'sample-2',
+        name: 'Mini Album Ver. B + POB Photocard',
+        imageUrl: 'https://placehold.co/240x240/e5f6f0/3d7a66?text=Album+%2B%0APhotocard',
+        category: 'Album',
+        source: 'Group Order (ID)',
+        priority: 'Medium',
+        purchased: true,
+        dateArrived: new Date().toISOString().split('T')[0],
+        basePrice: 230000,
+        tax: 35000,
+        refLink: '',
+        notes: 'Arrived safely in bubble mailer. Pulls were so cute!'
+      }
+    ];
+
+    let items = [];
+    let currentStatusFilter = 'all';
+    let itemToDeleteId = null;
+
+    // =========================================================================
+    // 2. HELPERS & STORAGE
+    // =========================================================================
+    function formatCurrency(val) {
+      const num = Number(val) || 0;
+      return 'Rp ' + num.toLocaleString('id-ID');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          items = Array.isArray(par
