@@ -598,8 +598,9 @@
       const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
       const category = document.getElementById('filterCategory')?.value || 'All';
       const priority = document.getElementById('filterPriority')?.value || 'All';
-
-      return items.filter((item) => {
+      const orderedItems = [...items].sort((a, b) => Number(Boolean(a.purchased)) - Number(Boolean(b.purchased)));
+      
+      return orderedItems.filter((item) => {
         if (currentStatusFilter === 'wishlist' && item.purchased) return false;
         if (currentStatusFilter === 'purchased' && !item.purchased) return false;
         if (category !== 'All' && item.category !== category) return false;
