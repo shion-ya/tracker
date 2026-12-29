@@ -95,14 +95,28 @@
 
       <!-- 1. HEADER & SUMMARY -->
         <header class="bg-transparent px-4 pt-4 pb-3"> 
-      <!-- Row 1: Only "Wishlist" centered -->
-      <div class="text-center pb-3">
-        <h1 class="font-pony text-2xl font-extrabold text-[#5c3d38] tracking-tight">
-          Wishlist
-        </h1>
-        <p class="text-xs text-[#8d6e66] mt-0.5">
-          Track your dream collection &amp; arrivals
-        </p>
+      <!-- Row 1: Banner Wishlist + Foto Momonga -->
+      <div class="relative overflow-hidden rounded-2xl mb-3 bg-[#fff8fa] min-h-[104px] flex items-center px-4 py-3 border border-[#f8d7e2]/70">
+        <!-- Background Foto Momonga di sisi kanan -->
+        <div
+          class="absolute inset-y-0 right-0 w-3/5 bg-cover bg-center"
+          style="background-image: url('momonga.jpg');"
+        ></div>
+        <!-- Gradasi lembut agar teks di kiri tetap jelas -->
+        <div
+          class="absolute inset-0"
+          style="background: linear-gradient(to right, #fff8fa 42%, rgba(255, 248, 250, 0.75) 58%, rgba(255, 248, 250, 0) 85%);"
+        ></div>
+
+        <!-- Teks di kiri -->
+        <div class="relative z-10 text-left">
+          <h1 class="font-pony text-2xl font-extrabold text-[#5c3d38] tracking-tight leading-tight">
+            Wishlist
+          </h1>
+          <p class="text-xs text-[#8d6e66] mt-0.5 font-semibold">
+            研磨と京治の・<span class="font-haul">let's haul!</span>
+          </p>
+        </div>
       </div>
 
       <!-- Row 2: Compact Summary Cards stay below -->
