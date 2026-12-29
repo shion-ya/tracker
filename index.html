@@ -32,10 +32,18 @@
     .font-pony {
       font-family: 'Mercy Christole', cursive, sans-serif;
     }
-    /* Cute rounded card style with soft pink border and shadow */
+        /* Cute rounded card style with soft pink border and shadow */
     .card-pastel {
       border: 2px solid #f7b8cc;
       box-shadow: 0 4px 14px rgba(244, 167, 193, 0.16);
+      transition: filter 0.2s ease, opacity 0.2s ease;
+    }
+    .card-pastel:has(.line-through) {
+      filter: saturate(0.45) brightness(0.96);
+      opacity: 0.72;
+    }
+    .card-pastel:has(.line-through):hover {
+      opacity: 0.9;
     }
     .btn-tap {
       transition: transform 0.12s ease, background-color 0.2s ease;
