@@ -93,8 +93,8 @@
   <!-- Main Mobile-First Container -->
   <div class="max-w-md mx-auto min-h-screen bg-transparent sm:shadow-xl sm:border-x sm:border-[#f8d7e2]">
 
-      <!-- 1. HEADER & SUMMARY -->
-        <header class="bg-transparent px-4 pt-4 pb-3"> 
+          <!-- 1. HEADER & SUMMARY -->
+    <header class="bg-transparent px-4 pt-4 pb-3"> 
       <!-- Row 1: Banner Wishlist + Tombol Search + Foto Momonga -->
       <div class="relative overflow-hidden rounded-2xl mb-3 bg-[#fff8fa] min-h-[104px] flex items-center px-4 py-3 border border-[#f8d7e2]/70">
         <!-- Background Foto Momonga di sisi kanan -->
@@ -135,17 +135,14 @@
 
       <!-- Search Bar (awalnya tersembunyi, muncul di bawah banner saat tombol search diklik) -->
       <div id="searchBarWrapper" class="hidden mb-3">
-        <!-- Pindahkan isi blok kotak input "Search by item name or store..." ke sini -->
-      </div>
-
-        <!-- Teks di kiri -->
-        <div class="relative z-10 text-left">
-          <h1 class="font-pony text-2xl font-extrabold text-[#5c3d38] tracking-tight leading-tight">
-            Wishlist
-          </h1>
-          <p class="text-xs text-[#8d6e66] mt-0.5 font-semibold">
-            研磨と京治の・<span class="font-haul">let's haul!</span>
-          </p>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-3.5 flex items-center text-[#be9e95] text-sm">🔍</span>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search by item name or store..."
+            class="w-full pl-10 pr-4 py-2.5 text-sm bg-white border-2 border-[#f8d7e2] focus:border-[#f095b3] focus:outline-none rounded-2xl text-[#6b4e46] placeholder-[#c4a9a1]"
+          />
         </div>
       </div>
 
@@ -162,25 +159,15 @@
         <div class="bg-[#ffeef4] border border-[#f7c5d6] rounded-2xl px-2.5 py-2 text-center">
           <p id="statPriceLabel" class="text-[10px] font-bold uppercase tracking-wide text-[#b56682]">Est. / Spent</p>
           <p id="statTotalPrice" class="text-xs font-extrabold text-[#6b4e46] leading-tight mt-0.5 truncate">Rp 0</p>
-        </div> 
-     </header>
+        </div>
+      </div>
+    </header>
 
     <!-- MAIN CONTENT -->
     <main class="px-4 py-4 space-y-4">
 
-      <!-- 2. FILTER & SEARCH BAR -->
+      <!-- 2. FILTER BAR -->
       <section class="space-y-2.5">
-        <!-- Search Input -->
-        <div class="relative">
-          <span class="absolute inset-y-0 left-3.5 flex items-center text-[#be9e95] text-sm">🔍</span>
-          <input
-            type="text"
-            id="searchInput"
-            placeholder="Search by item name or store..."
-            class="w-full pl-10 pr-4 py-2.5 text-sm bg-white border-2 border-[#f8d7e2] focus:border-[#f095b3] focus:outline-none rounded-2xl text-[#6b4e46] placeholder-[#c4a9a1]"
-          />
-        </div>
-
         <!-- Status Chips -->
         <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
           <button data-status="all" class="status-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border transition bg-[#f082a7] text-white border-[#f082a7]">
@@ -194,7 +181,7 @@
           </button>
         </div>
 
-                <!-- Category & Priority Dropdowns -->
+        <!-- Category & Priority Dropdowns -->
         <div class="grid grid-cols-2 gap-2">
           <div class="relative">
             <select
@@ -233,6 +220,7 @@
             </span>
           </div>
         </div>
+      </section>
 
       <!-- 4. WISHLIST CARDS CONTAINER -->
       <section id="wishlistContainer" class="space-y-3.5">
