@@ -619,7 +619,32 @@
       const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
       const category = document.getElementById('filterCategory')?.value || 'All';
       const priority = document.getElementById('filterPriority')?.value || 'All';
-      const orderedItems = [...items].sort((a, b) => Number(Boolean(a.purchased)) - Number(Boolean(b.purchased)));
+      const orderedItems = [...items].sort((a, b) => {
+        const aPurchased = Boolean(a.purchased);
+        const bPurchased = Boolean(b.purchased);
+
+        // Kelompok belum kebeli selalu di atas, sudah kebeli di bawah
+        if (aPurchased !== bPurchased) {
+          return Number(aPurchased) - Number(bPurchased);
+        }
+
+        // Keduanya BELUM kebeli -> urut abjad A -> Z
+        if (!aPurchased && !bPurchased) {
+          return (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' });
+        }
+
+        // Keduanya SUDAH kebeli -> urut tanggal sampai (paling dulu -> paling baru)
+        const dateA = (a.dateArrived || '').trim();
+        const dateB = (b.dateArrived || '').trim();
+
+        if (!dateA && !dateB) {
+          return (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' });
+        }
+        if (!dateA) return 1;
+        if (!dateB) return -1;
+
+        return dateA.localeCompare(dateB);
+      });
       
       return orderedItems.filter((item) => {
         if (currentStatusFilter === 'wishlist' && item.purchased) return false;
