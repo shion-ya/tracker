@@ -336,12 +336,21 @@
               <img id="liveImagePreview" src="" alt="Preview" class="w-full h-full object-cover hidden" />
               <span id="liveImageFallback" class="text-2xl select-none">🛍️</span>
             </div>
-            <input
-              type="url"
-              id="fieldImageUrl"
-              placeholder="Paste image URL (https://...)"
-              class="flex-1 min-w-0 px-3.5 py-2.5 text-xs bg-white border-2 border-[#f8d7e2] focus:border-[#f095b3] focus:outline-none rounded-xl"
-            />
+             <div class="flex-1 min-w-0">
+              <input
+                type="url"
+                id="fieldImageUrl"
+                placeholder="Paste image URL (https://...)"
+                class="w-full px-3.5 py-2.5 text-xs bg-white border-2 border-[#f8d7e2] focus:border-[#f095b3] focus:outline-none rounded-xl"
+              />
+              <div class="mt-2 flex items-center gap-2">
+                <label for="fieldImageFile" class="btn-tap cursor-pointer px-3 py-1.5 rounded-xl bg-[#fcebf1] text-[#6b4e46] text-xs font-bold border border-[#f8d7e2] inline-block">
+                  📁 Choose from Gallery
+                </label>
+                <input id="fieldImageFile" type="file" accept="image/*" class="hidden" />
+                <span class="text-[11px] text-[#9e7e74]">Auto-compressed</span>
+              </div>
+            </div>
           </div>
           <p id="previewHint" class="text-[11px] text-[#9e7e74] mt-1">Paste a direct image link to preview automatically.</p>
         </div>
