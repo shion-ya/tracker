@@ -815,7 +815,7 @@
       document.getElementById('fieldBasePrice')?.addEventListener('input', updateFormTotalPreview);
       document.getElementById('fieldTax')?.addEventListener('input', updateFormTotalPreview);
       document.getElementById('fieldImageUrl')?.addEventListener('input', updateImagePreview);
-    
+
       document.getElementById('fieldImageFile')?.addEventListener('change', (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -850,7 +850,6 @@
         reader.readAsDataURL(file);
         e.target.value = '';
       });
-    }
 
       document.getElementById('itemForm')?.addEventListener('submit', (e) => {
         e.preventDefault();
